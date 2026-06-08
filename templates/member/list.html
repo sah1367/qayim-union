@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="box-header" style="margin-bottom:16px;">
+    <h2>👥 لیست اعضا</h2>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('member.add_member') }}" class="btn btn-primary">➕ افزودن عضو</a>
+    {% endif %}
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>نام</th>
+            <th>شماره تماس</th>
+            <th>تاریخ عضویت (شمسی)</th>
+            <th>وضعیت</th>
+            <th>عملیات</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for member in members %}
+    <tr>
+        <td>{{ member.name }}</td>
+        <td>{{ member.phone }}</td>
+        <td>{{ member.join_date | jalali }}</td>
+        <td>
+            {% if member.active %}
+                <span class="badge badge-green">فعال</span>
+            {% else %}
+                <span class="badge badge-red">غیرفعال</span>
+            {% endif %}
+        </td>
+        <td>
+            <a href="{{ url_for('member.member_detail', id=member.id) }}" class="btn btn-sm">جزئیات</a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('member.edit_member', id=member.id) }}" class="btn btn-sm btn-warning">ویرایش</a>
+            <a href="{{ url_for('member.delete_member', id=member.id) }}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('عضو حذف شود؟')">حذف</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

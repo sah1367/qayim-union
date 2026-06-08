@@ -1,0 +1,64 @@
+{# ─── Shamsi Date Picker Macro ─────────────────────────────────────────── #}
+{% macro shamsi_date_picker(field_name, def_year=1403, def_month=1, def_day=1) %}
+
+{% set mnames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'] %}
+
+<div class="sdp-row" id="sdp-{{ field_name }}">
+
+    {# روز #}
+    <div class="sdp-col">
+        <span class="sdp-label">روز</span>
+        <div class="sdp-wrap">
+            <div class="sdp-sel" id="sdp-{{ field_name }}-day-sel"
+                 onclick="sdpToggle('{{ field_name }}','day')">{{ def_day }} ▾</div>
+            <div class="sdp-list" id="sdp-{{ field_name }}-day-list">
+                {% for d in range(1,32) %}
+                <div data-val="{{ d }}"
+                     onclick="sdpPick('{{ field_name }}','day',this)"
+                     class="{{ 'sdp-active' if d == def_day else '' }}">{{ d }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# ماه #}
+    <div class="sdp-col">
+        <span class="sdp-label">ماه</span>
+        <div class="sdp-wrap">
+            <div class="sdp-sel" id="sdp-{{ field_name }}-month-sel"
+                 onclick="sdpToggle('{{ field_name }}','month')">{{ mnames[def_month-1] }} ▾</div>
+            <div class="sdp-list" id="sdp-{{ field_name }}-month-list">
+                {% for m in range(1,13) %}
+                <div data-val="{{ m }}"
+                     onclick="sdpPick('{{ field_name }}','month',this)"
+                     class="{{ 'sdp-active' if m == def_month else '' }}">{{ mnames[m-1] }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# سال #}
+    <div class="sdp-col">
+        <span class="sdp-label">سال</span>
+        <div class="sdp-wrap">
+            <div class="sdp-sel" id="sdp-{{ field_name }}-year-sel"
+                 onclick="sdpToggle('{{ field_name }}','year')">{{ def_year }} ▾</div>
+            <div class="sdp-list" id="sdp-{{ field_name }}-year-list">
+                {% for y in range(1380,1420) %}
+                <div data-val="{{ y }}"
+                     onclick="sdpPick('{{ field_name }}','year',this)"
+                     class="{{ 'sdp-active' if y == def_year else '' }}">{{ y }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{# hidden input — مقدار اولیه از سرور #}
+<input type="hidden"
+       name="{{ field_name }}"
+       id="sdp-{{ field_name }}-hidden"
+       value="{{ '%04d-%02d-%02d' % (def_year, def_month, def_day) }}">
+
+{% endmacro %}

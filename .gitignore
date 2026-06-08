@@ -1,0 +1,21 @@
+# محیط پایتون
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+
+# دیتابیس محلی
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# متغیرهای محیطی
+.env
+*.env
+
+# سیستم
+.DS_Store
+Thumbs.db

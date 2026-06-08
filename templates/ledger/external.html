@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="box-header" style="margin-bottom:16px;">
+    <h2>🤝 جدول کمک‌های بیرونی</h2>
+    {% if current_user.is_admin %}
+    <a href="/ledger/add" class="btn btn-primary">➕ ثبت کمک جدید</a>
+    {% endif %}
+</div>
+
+<div class="stats-row" style="margin-bottom:20px;">
+    <div class="stat-box external-box">
+        <div class="stat-label">🤝 مجموع کمک‌های بیرونی</div>
+        <div class="stat-value">{{ "{:,.0f}".format(total) }} AFN</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">تعداد ردیف</div>
+        <div class="stat-value">{{ items|length }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">🕐 تاریخ گزارش</div>
+        <div class="stat-value" style="font-size:14px;">{{ now | jalali_full }}</div>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ردیف</th>
+            <th>📅 تاریخ شمسی</th>
+            <th>🕐 ساعت</th>
+            <th>👤 منبع / عضو</th>
+            <th>📝 توضیحات</th>
+            <th>💵 مبلغ (AFN)</th>
+            {% if current_user.is_admin %}<th>عملیات</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.created_at | jalali }}</td>
+        <td>{{ item.created_at.strftime('%H:%M') }}</td>
+        <td>{% if item.member %}{{ item.member.name }}{% else %}<span class="muted">بیرونی</span>{% endif %}</td>
+        <td>{{ item.description or '---' }}</td>
+        <td class="amount positive">{{ "{:,.0f}".format(item.amount) }}</td>
+        {% if current_user.is_admin %}
+        <td>
+            <a href="{{ url_for('ledger.edit_ledger', id=item.id) }}" class="btn btn-sm btn-warning">ویرایش</a>
+            <a href="{{ url_for('ledger.delete_ledger', id=item.id) }}"
+               class="btn btn-sm btn-danger" onclick="return confirm('حذف شود؟')">حذف</a>
+        </td>
+        {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="7" style="text-align:center;padding:30px;color:#888;">هیچ کمک بیرونی ثبت نشده</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if items %}
+    <tfoot>
+        <tr style="background:#d4edda;font-weight:bold;">
+            <td colspan="5" style="text-align:left;padding:10px;">مجموع کل</td>
+            <td class="amount positive">{{ "{:,.0f}".format(total) }} AFN</td>
+            {% if current_user.is_admin %}<td></td>{% endif %}
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+{% endblock %}

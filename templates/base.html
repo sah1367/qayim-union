@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صندوق عمومی</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <span class="nav-brand"> صندوق عمومی</span>
+    <div class="nav-links">
+        <a href="/">خانه</a>
+        <a href="/members">اعضا</a>
+        <a href="/ledger">      بردورسیدها   </a>
+        <a href="/ledger/expenses">جدول مصرف</a>
+        <a href="/ledger/external">کمک بیرونی</a>
+    </div>
+    <div class="nav-user">
+        {% if current_user.is_authenticated %}
+            <span class="nav-username">
+                👤 {{ current_user.username }}
+                {% if current_user.is_admin %}
+                    <span class="badge-admin">مدیر</span>
+                {% else %}
+                    <span class="badge-viewer">مشاهده</span>
+                {% endif %}
+            </span>
+            <a href="{{ url_for('auth.logout') }}" class="btn-logout">خروج</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for cat, msg in messages %}
+            <div class="flash-msg {{ 'flash-error' if cat == 'error' else '' }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="container">
+{% block content %}{% endblock %}
+</div>
+
+<script>
+/* ─── Shamsi Date Picker ────────────────────────────────────────────── */
+function sdpToggle(field, part) {
+    var listEl = document.getElementById('sdp-' + field + '-' + part + '-list');
+    var selEl  = document.getElementById('sdp-' + field + '-' + part + '-sel');
+    var wasOpen = listEl.classList.contains('sdp-open');
+    document.querySelectorAll('.sdp-list').forEach(function(l) { l.classList.remove('sdp-open'); });
+    document.querySelectorAll('.sdp-sel').forEach(function(s)  { s.classList.remove('sdp-open'); });
+    if (!wasOpen) {
+        listEl.classList.add('sdp-open');
+        selEl.classList.add('sdp-open');
+        var active = listEl.querySelector('.sdp-active');
+        if (active) { setTimeout(function() { active.scrollIntoView({ block: 'center' }); }, 40); }
+    }
+}
+function sdpPick(field, part, el) {
+    var label  = el.textContent.trim();
+    var listEl = document.getElementById('sdp-' + field + '-' + part + '-list');
+    var selEl  = document.getElementById('sdp-' + field + '-' + part + '-sel');
+    listEl.querySelectorAll('div').forEach(function(d) { d.classList.remove('sdp-active'); });
+    el.classList.add('sdp-active');
+    selEl.textContent = label + ' ▾';
+    listEl.classList.remove('sdp-open');
+    selEl.classList.remove('sdp-open');
+    sdpUpdateHidden(field);
+}
+function sdpUpdateHidden(field) {
+    var pad = function(n) { return String(n).padStart(2, '0'); };
+    function getActiveVal(part) {
+        var active = document.querySelector('#sdp-' + field + '-' + part + '-list .sdp-active');
+        return active ? parseInt(active.getAttribute('data-val')) : 1;
+    }
+    var y = getActiveVal('year'), mo = getActiveVal('month'), d = getActiveVal('day');
+    document.getElementById('sdp-' + field + '-hidden').value = y + '-' + pad(mo) + '-' + pad(d);
+}
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.sdp-wrap')) {
+        document.querySelectorAll('.sdp-list').forEach(function(l) { l.classList.remove('sdp-open'); });
+        document.querySelectorAll('.sdp-sel').forEach(function(s)  { s.classList.remove('sdp-open'); });
+    }
+});
+</script>
+</body>
+</html>

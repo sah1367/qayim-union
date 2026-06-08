@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qayimunion</title>
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #3205f8 0%, #2471a3 100%);
+        }
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 36px;
+            width: 500px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        .login-logo { font-size: 52px; margin-bottom: 6px; }
+        .login-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1a3a5c;
+            margin-bottom: 28px;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 22px 0;
+            color: #0a0101;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+        .admin-form.form-group{
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+}
+        }
+        .admin-form label {
+            display: inline;
+            font-size: 25px;
+            font-weight: bold;
+            color: #130101;
+            margin:10px;
+            
+            
+        }
+        .admin-form input {
+            width: 60%;
+            padding: 10px 14px;
+            border: 1.5px solid #ccc;
+            border-radius: 8px;
+            font-family: nastaliq, inherit;
+            font-size: 20px;
+            box-sizing: border-box;
+            transition: border-color .2s;
+            direction: ltr;
+            text-align: left;
+            display: inline;
+        
+        
+        }
+        .admin-form input:focus {
+            outline: none;
+            border-color: #1a5276;
+        }
+
+        /* دکمه‌ها */
+        .btn-admin {
+            width: 100%;
+            padding: 15px;
+            background: #1a5276;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: Tahoma, inherit;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background .2s;
+           
+        }
+        .btn-admin:hover { background: #154360; }
+
+        .btn-guest {
+            width: 100%;
+            padding: 15px;
+            background: #02800d;
+            color: #f9fdff;
+            border: 2px solid #1a5276;
+            border-radius: 8px;
+            font-family:nastaliq, inherit;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: 0.3px;
+        }
+        .btn-guest:hover {
+            background: #1a5276;
+            color: white;
+        }
+
+        .flash-error {
+            background: #fdecea;
+            color: #c0392b;
+            border: 1px solid #fd1d04;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+        .guest-note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="login-box">
+    <img src="{{ url_for('static', filename='images/logo.png') }}"
+     alt="لوگوی اتحادیه قایم"
+     width="200"
+     height="200"
+     margin-bottom: 20px>
+    <div class="login-title">صندوق عمومی اتحادیه قومی قائم</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="flash-error">⚠️ {{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {# ─── دکمه ورود بازدیدکننده ─── #}
+    <form method="POST">
+        <input type="hidden" name="action" value="guest">
+        <button type="submit" class="btn-guest">👁 ورود به عنوان بازدیدکننده</button>
+    </form>
+    <p class="guest-note">فقط مشاهده — بدون نیاز به رمز</p>
+
+    <div class="divider">بخش مدیریت</div>
+
+    {# ─── فرم ورود admin ─── #}
+    <form method="POST" class="admin-form">
+        <input type="hidden" name="action" value="admin">
+        <div class="form-group">
+            <label>👤 نام کاربری</label>
+            <input type="text" name="username" autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label>🔒 رمز عبور</label>
+            <input type="password" name="password" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-admin">🔑 ورود مدیر</button>
+    </form>
+
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="box-header" style="margin-bottom:16px;">
+    <h2>📤 جدول مصرف (برداشت‌ها)</h2>
+    {% if current_user.is_admin %}
+    <a href="/ledger/add" class="btn btn-primary">➕ ثبت مصرف جدید</a>
+    {% endif %}
+</div>
+
+<div class="stats-row" style="margin-bottom:20px;">
+    <div class="stat-box expense-box">
+        <div class="stat-label">📤 مجموع مصرف</div>
+        <div class="stat-value">{{ "{:,.0f}".format(total) }} AFN</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">تعداد ردیف</div>
+        <div class="stat-value">{{ expenses|length }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">🕐 تاریخ گزارش</div>
+        <div class="stat-value" style="font-size:14px;">{{ now | jalali_full }}</div>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ردیف</th>
+            <th>📅 تاریخ شمسی</th>
+            <th>🕐 ساعت</th>
+            <th>👤 عضو مرتبط</th>
+            <th>📝 توضیحات</th>
+            <th>💵 مبلغ (AFN)</th>
+            {% if current_user.is_admin %}<th>عملیات</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for e in expenses %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ e.created_at | jalali }}</td>
+        <td>{{ e.created_at.strftime('%H:%M') }}</td>
+        <td>{% if e.member %}{{ e.member.name }}{% else %}<span class="muted">---</span>{% endif %}</td>
+        <td>{{ e.description or '---' }}</td>
+        <td class="amount negative">{{ "{:,.0f}".format(e.amount) }}</td>
+        {% if current_user.is_admin %}
+        <td>
+            <a href="{{ url_for('ledger.edit_ledger', id=e.id) }}" class="btn btn-sm btn-warning">ویرایش</a>
+            <a href="{{ url_for('ledger.delete_ledger', id=e.id) }}"
+               class="btn btn-sm btn-danger" onclick="return confirm('حذف شود؟')">حذف</a>
+        </td>
+        {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="7" style="text-align:center;padding:30px;color:#888;">هیچ مصرفی ثبت نشده</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if expenses %}
+    <tfoot>
+        <tr style="background:#fff3cd;font-weight:bold;">
+            <td colspan="5" style="text-align:left;padding:10px;">مجموع کل</td>
+            <td class="amount negative">{{ "{:,.0f}".format(total) }} AFN</td>
+            {% if current_user.is_admin %}<td></td>{% endif %}
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+{% endblock %}

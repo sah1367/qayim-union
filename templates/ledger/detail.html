@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-page">
+<h2>جزئیات تراکنش</h2>
+
+<div class="form-card">
+    <p><strong>تاریخ شمسی:</strong> {{ ledger.created_at | jalali }}</p>
+    <p style="margin-top:10px;"><strong>ساعت:</strong> {{ ledger.created_at.strftime('%H:%M') }}</p>
+    <p style="margin-top:10px;"><strong>مبلغ:</strong> {{ "{:,.0f}".format(ledger.amount) }} AFN</p>
+    <p style="margin-top:10px;"><strong>نوع:</strong>
+        {% if ledger.type == "deposit" %}📥 واریز
+        {% elif ledger.type == "external_aid" %}🤝 کمک بیرونی
+        {% else %}📤 برداشت{% endif %}
+    </p>
+    <p style="margin-top:10px;"><strong>عضو:</strong>
+        {% if ledger.member %}{{ ledger.member.name }}{% else %}---{% endif %}
+    </p>
+    <p style="margin-top:10px;"><strong>توضیحات:</strong> {{ ledger.description }}</p>
+
+    <div class="form-actions" style="margin-top:20px;">
+        <a href="{{ url_for('ledger.ledger_list') }}" class="btn">بازگشت</a>
+        <a href="{{ url_for('ledger.edit_ledger', id=ledger.id) }}" class="btn btn-warning">ویرایش</a>
+    </div>
+</div>
+</div>
+
+{% endblock %}

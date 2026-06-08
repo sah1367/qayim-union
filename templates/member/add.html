@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "shamsi_picker.html" import shamsi_date_picker %}
+
+{% block content %}
+<div class="form-page">
+<h2>افزودن عضو جدید</h2>
+
+<form method="POST" class="form-card">
+
+    <div class="form-group">
+        <label>نام:</label>
+        <input type="text" name="name" required>
+    </div>
+
+    <div class="form-group">
+        <label>شماره تماس:</label>
+        <input type="text" name="phone">
+    </div>
+
+    <div class="form-group">
+        <label>📅 تاریخ عضویت:</label>
+        {{ shamsi_date_picker('join_date', today_j.year, today_j.month, today_j.day) }}
+    </div>
+
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="active" checked>
+            عضو فعال
+        </label>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ثبت عضو</button>
+        <a href="{{ url_for('member.member_list') }}" class="btn">بازگشت</a>
+    </div>
+
+</form>
+</div>
+{% endblock %}

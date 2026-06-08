@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "shamsi_picker.html" import shamsi_date_picker %}
+{% block content %}
+
+<div class="form-page">
+    <h2>✏️ ویرایش تراکنش</h2>
+
+    <form method="POST" class="form-card">
+
+        <div class="form-group">
+            <label>📅 تاریخ:</label>
+            {{ shamsi_date_picker('created_at', ledger_j.year, ledger_j.month, ledger_j.day) }}
+        </div>
+
+        <div class="form-group">
+            <label>💵 مبلغ (AFN):</label>
+            <input type="number" step="0.01" name="amount"
+                   value="{{ ledger.amount }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>👤 عضو:</label>
+            <select name="member_id">
+                <option value="">-- بدون عضو --</option>
+                {% for member in members %}
+                    <option value="{{ member.id }}"
+                        {% if ledger.member_id == member.id %}selected{% endif %}>
+                        {{ member.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>🔖 نوع تراکنش:</label>
+            <select name="type" required>
+                <option value="deposit" {% if ledger.type == 'deposit' %}selected{% endif %}>📥 واریز</option>
+                <option value="withdraw" {% if ledger.type == 'withdraw' %}selected{% endif %}>📤 برداشت / مصرف</option>
+                <option value="external_aid" {% if ledger.type == 'external_aid' %}selected{% endif %}>🤝 کمک بیرونی</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>📝 توضیحات:</label>
+            <textarea name="description" rows="3">{{ ledger.description }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 ذخیره</button>
+            <a href="{{ url_for('ledger.ledger_list') }}" class="btn">انصراف</a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

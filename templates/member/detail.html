@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-page">
+<div class="form-card">
+    <h2 style="margin-bottom:20px;">رسید مالی عضو</h2>
+
+    <p><strong>نام عضو:</strong> {{ member.name }}</p>
+    <p style="margin-top:8px;"><strong>شماره تماس:</strong> {{ member.phone }}</p>
+    <p style="margin-top:8px;"><strong>تاریخ عضویت (شمسی):</strong> {{ member.join_date | jalali }}</p>
+
+    <hr style="margin:16px 0;">
+
+    <div class="stats-row">
+        <div class="stat-box income-box">
+            <div class="stat-label">مجموع واریز</div>
+            <div class="stat-value">{{ "{:,.0f}".format(total_deposit) }}</div>
+        </div>
+        <div class="stat-box expense-box">
+            <div class="stat-label">مجموع برداشت</div>
+            <div class="stat-value">{{ "{:,.0f}".format(total_withdraw) }}</div>
+        </div>
+        <div class="stat-box balance-box">
+            <div class="stat-label">موجودی نهایی</div>
+            <div class="stat-value">{{ "{:,.0f}".format(balance) }}</div>
+        </div>
+    </div>
+
+    <hr style="margin:16px 0;">
+    <h3 style="margin-bottom:12px;">تراکنش‌ها</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>تاریخ شمسی</th>
+                <th>ساعت</th>
+                <th>نوع</th>
+                <th>مبلغ</th>
+                <th>توضیحات</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in ledgers %}
+        <tr>
+            <td>{{ item.created_at | jalali }}</td>
+            <td>{{ item.created_at.strftime('%H:%M') }}</td>
+            <td>
+                {% if item.type == "deposit" %}
+                    <span class="badge badge-green">📥 واریز</span>
+                {% else %}
+                    <span class="badge badge-red">📤 برداشت</span>
+                {% endif %}
+            </td>
+            <td>{{ "{:,.0f}".format(item.amount) }}</td>
+            <td>{{ item.description }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="form-actions" style="margin-top:20px;">
+        <a href="{{ url_for('member.member_list') }}" class="btn">بازگشت</a>
+        <a href="{{ url_for('member.edit_member', id=member.id) }}" class="btn btn-warning">ویرایش</a>
+    </div>
+</div>
+</div>
+
+{% endblock %}

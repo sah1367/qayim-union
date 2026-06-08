@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="box-header" style="margin-bottom:16px;">
+    <h2>📋 لیست تراکنش‌ها</h2>
+    {% if current_user.is_admin %}
+    <a href="{{ url_for('ledger.add_ledger') }}" class="btn btn-primary">➕ افزودن تراکنش</a>
+    {% endif %}
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ردیف</th>
+            <th>تاریخ شمسی</th>
+            <th>ساعت</th>
+            <th>عضو</th>
+            <th>نوع</th>
+            <th>مبلغ (AFN)</th>
+            <th>توضیحات</th>
+            <th>عملیات</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for ledger in ledgers %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ ledger.created_at | jalali }}</td>
+        <td>{{ ledger.created_at.strftime('%H:%M') }}</td>
+        <td>
+            {% if ledger.member %}{{ ledger.member.name }}
+            {% else %}<span class="muted">---</span>{% endif %}
+        </td>
+        <td>
+            {% if ledger.type == "deposit" %}
+                <span class="badge badge-green">📥 واریز</span>
+            {% elif ledger.type == "external_aid" %}
+                <span class="badge badge-blue">🤝 کمک بیرونی</span>
+            {% else %}
+                <span class="badge badge-red">📤 برداشت</span>
+            {% endif %}
+        </td>
+        <td class="amount {% if ledger.type == 'withdraw' %}negative{% else %}positive{% endif %}">
+            {{ "{:,.0f}".format(ledger.amount) }}
+        </td>
+        <td>{{ ledger.description }}</td>
+        <td>
+            <a href="{{ url_for('ledger.ledger_detail', id=ledger.id) }}" class="btn btn-sm">جزئیات</a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('ledger.edit_ledger', id=ledger.id) }}" class="btn btn-sm btn-warning">ویرایش</a>
+            <a href="{{ url_for('ledger.delete_ledger', id=ledger.id) }}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('حذف شود؟')">حذف</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "shamsi_picker.html" import shamsi_date_picker %}
+{% block content %}
+
+<div class="form-page">
+    <h2>➕ افزودن تراکنش جدید</h2>
+
+    <form method="POST" class="form-card">
+
+        <div class="form-group">
+            <label>📅 تاریخ:</label>
+            {{ shamsi_date_picker('created_at', today_j.year, today_j.month, today_j.day) }}
+        </div>
+
+        <div class="form-group">
+            <label>💵 مبلغ (AFN):</label>
+            <input type="number" step="0.01" name="amount" required placeholder="مثال: 1000">
+        </div>
+
+        <div class="form-group">
+            <label>👤 عضو (اختیاری):</label>
+            <select name="member_id">
+                <option value="">-- بدون عضو --</option>
+                {% for member in members %}
+                    <option value="{{ member.id }}">{{ member.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>🔖 نوع تراکنش:</label>
+            <select name="type" required>
+                <option value="">انتخاب نوع...</option>
+                <option value="deposit">📥 واریز (از عضو)</option>
+                <option value="withdraw">📤 برداشت / مصرف</option>
+                <option value="external_aid">🤝 کمک بیرونی</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>📝 توضیحات:</label>
+            <textarea name="description" rows="3" placeholder="توضیح مختصر..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 ثبت تراکنش</button>
+            <a href="{{ url_for('ledger.ledger_list') }}" class="btn">انصراف</a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
